@@ -1,0 +1,32 @@
+KAS v2 head, SIGKILL restart of train_week2.py on configs/arms/kas_v2_smoke.yaml (CPU, fp32, seed 1234)
+commit 9d22eb8fb98f1ddd5dcf74512a4089174ede68a4 (+ this change); python 3.10.12, torch 2.14.1
+command: python teams/04-ke2/handoff/kas_v2_restart/restart_kas_trainer.py --out <dir>
+
+PASS: 12 steps, SIGKILL once a commit at step >= 6 existed (killed at commit step 6), 1 restart (rc -9), restored from step 6
+loss bits equal at 12/12 steps; tensors equal 122/122
+checks: run_a_exit_0 ok, supervisor_exit_0 ok, one_restart_after_sigkill ok, restored_at_or_after_kill_threshold ok, loss_bits_equal_every_step ok, head_tensors_present ok, every_tensor_equal ok
+
+per-step training loss (float hex), run A | run B (final attempt):
+  step  1  0x1.de80000000000p+2  0x1.de80000000000p+2  equal
+  step  2  0x1.1dce5e0000000p+3  0x1.1dce5e0000000p+3  equal
+  step  3  0x1.5fdce40000000p+3  0x1.5fdce40000000p+3  equal
+  step  4  0x1.5209fc0000000p+3  0x1.5209fc0000000p+3  equal
+  step  5  0x1.50dcc00000000p+3  0x1.50dcc00000000p+3  equal
+  step  6  0x1.0075ec0000000p+3  0x1.0075ec0000000p+3  equal
+  step  7  0x1.13b52a0000000p+3  0x1.13b52a0000000p+3  equal
+  step  8  0x1.3c75e60000000p+3  0x1.3c75e60000000p+3  equal
+  step  9  0x1.1cd7f80000000p+3  0x1.1cd7f80000000p+3  equal
+  step 10  0x1.6d467e0000000p+3  0x1.6d467e0000000p+3  equal
+  step 11  0x1.3f99ee0000000p+3  0x1.3f99ee0000000p+3  equal
+  step 12  0x1.55f3f40000000p+3  0x1.55f3f40000000p+3  equal
+
+KAS head and its optimizer state (sha256 of the tensor bytes, run A = run B):
+  model.head.unigram       4a287a515365bf76  equal
+  model.head.beta          d4ae1b1e03d54813  equal
+  model.head.W_out         8f41ce77c1170cda  equal
+  model.head.tok_u         84f518b12c8d6983  equal
+  model.head.tok_c         42509d4a96704378  equal
+  Muon momentum buffers: 44/44 equal
+  AdamW exp_avg / exp_avg_sq: 14/14 equal
+
+Negative control (tests/test_kas_restart.py::test_restart_negative_control_fails): zeroing the Muon buffers after the restore makes the check FAIL on the buf tensors.
